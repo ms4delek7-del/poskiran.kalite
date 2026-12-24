@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="POSKIRAN Kalite Güvence" />
+  <title>POSKIRAN KONFEKSİYON — KALİTE GÜVENCE</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PNG, PDF ve Excel (XLSX) Dışa Aktarım Kütüphaneleri -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ÜST ARAÇ ÇUBUĞU -->
+  <header class="bg-slate-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1880px] mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Sol: Marka, Başlık, Tarih & Senkron Durumu -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black tracking-tight text-white leading-tight">
+            POSKIRAN KONFEKSİYON <span class="text-emerald-400">—</span> KALİTE GÜVENCE
+          </h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-300">
+            <span class="inline-flex items-center gap-1 font-medium">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span id="liveDateText">Yükleniyor...</span>
+            </span>
+            <span class="text-slate-600">•</span>
+            <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-amber-300 font-semibold">
+              <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+              <span id="syncStatusText">Bulut Bağlanıyor...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sağ: Senkron Kodu & Şimdi Eşitle -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="text-slate-400 mr-1.5 hidden sm:inline">Senkron Kodu:</span>
+          <input id="roomCodeInput" type="text" value="POSKIRAN-ANA" maxlength="24"
+            class="bg-transparent font-mono-num font-bold text-emerald-400 w-28 sm:w-32 focus:outline-none uppercase"
+            title="Aynı senkron kodunu kullanan cihazlarla eşitlenir" />
+          <button type="button" onclick="applyRoomCode()" class="ml-1 px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-[11px] font-bold transition cursor-pointer">
+            Bağla
+          </button>
+        </div>
+
+        <button type="button" onclick="forceSyncNow()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold shadow-xs transition cursor-pointer">
+          <i data-lucide="refresh-cw" id="syncSpinIcon" class="w-3.5 h-3.5"></i>
+          <span>Şimdi Eşitle</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- GİZLİ GÖRSEL YÜKLEME INPUTU -->
+  <input id="hiddenSlotImageInput" type="file" accept="image/*" class="hidden" onchange="handleSlotImageSelected(event)" />
+
+  <!-- ANA İÇERİK -->
+  <main class="flex-1 max-w-[1880px] w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- BÖLÜM SEKMELERİ VE HIZLI İŞLEMLER -->
+    <div class="bg-white rounded-2xl p-3 border border-slate-300 shadow-xs flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <div id="deptTabsContainer" class="flex flex-wrap items-center gap-2">
+        <!-- JS ile dinamik oluşturulur -->
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openResetDayModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold transition cursor-pointer">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span>Günü Sıfırla / Arşivle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- AKTİF BÖLÜM ÖZETİ & TABLOSU -->
+    <div id="activeDeptCard" class="bg-white rounded-2xl border border-slate-300 shadow-xs overflow-hidden">
+      <!-- Bölüm Başlık Şeridi -->
+      <div class="p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div id="activeDeptColorBar" class="w-2.5 h-12 rounded-full bg-emerald-600 shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 id="activeDeptTitle" class="text-lg sm:text-xl font-black text-slate-900">KMR B.</h2>
+              <span id="activeDeptFullNameBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Kemer Bölümü</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Saat kutucukları <strong>S.KONTROL ADETİ</strong> altındaysa <span class="text-red-600 font-bold">kırmızı</span>, eşit veya üstündeyse <span class="text-emerald-600 font-bold">yeşil</span> görünür. Kamera ikonu ile <strong>poskıran konfeksiyon kalite güvence</strong> görseli ekleyebilirsiniz.
+            </p>
+          </div>
+        </div>
+
+        <!-- Özet Kartlar -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="bg-white px-3 sm:px-4 py-2 rounded-xl border border-slate-200 text-center">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">T.Kontrol Adeti</div>
+            <div id="deptTotalTarget" class="text-lg sm:text-xl font-black font-mono-num text-slate-900">0</div>
+          </div>
+          <div class="bg-white px-3 sm:px-4 py-2 rounded-xl border border-slate-200 text-center">
+            <div class="text-[10px] font-extrabold uppercase text-slate-500">Adet Toplam</div>
+            <div id="deptTotalActual" class="text-lg sm:text-xl font-black font-mono-num text-blue-700">0</div>
+          </div>
+          <div id="deptDiffCard" class="bg-red-50 px-3 sm:px-4 py-2 rounded-xl border border-red-200 text-center">
+            <div class="text-[10px] font-extrabold uppercase text-red-700">Fark / Kalan</div>
+            <div id="deptTotalDiff" class="text-lg sm:text-xl font-black font-mono-num text-red-700">0 (%0)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tablo -->
+      <div id="deptTableWrap" class="overflow-x-auto custom-scroll">
+        <table id="productionTable" class="w-full border-collapse text-left text-xs">
+          <thead>
+            <tr id="productionHeadRow" class="text-white text-[11px] font-black uppercase">
+              <!-- JS ile doldurulur -->
+            </tr>
+          </thead>
+          <tbody id="productionTableBody" class="divide-y divide-slate-200 bg-white">
+            <!-- JS ile doldurulur -->
+          </tbody>
+          <tfoot id="productionTableFoot" class="bg-slate-900 text-white font-mono-num font-black">
+            <!-- JS ile doldurulur -->
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Alt Dışa Aktarım Çubuğu -->
+      <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-end gap-2">
+        <button type="button" onclick="exportActiveDeptPNG()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span>Bölüm PNG</span>
+        </button>
+        <button type="button" onclick="exportActiveDeptPDF()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>Bölüm PDF</span>
+        </button>
+        <button type="button" onclick="exportActiveDeptExcel()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+          <span>Bölüm Excel</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- GÖRSEL ÖNİZLEME MODALI -->
+  <div id="imagePreviewModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl border border-slate-200 space-y-3">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-black text-slate-900">poskıran konfeksiyon kalite güvence</h3>
+          <p id="previewMetaText" class="text-xs text-slate-500 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeImagePreviewModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" title="Kapat">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="bg-slate-100 rounded-xl border border-slate-200 overflow-hidden flex items-center justify-center max-h-[60vh]">
+        <img id="previewModalImg" src="" alt="poskıran konfeksiyon kalite güvence" class="max-h-[60vh] w-auto object-contain" />
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="replacePreviewedImage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Görseli Değiştir</span>
+          </button>
+          <button type="button" onclick="downloadPreviewedImage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Görseli İndir</span>
+          </button>
+        </div>
+        <button type="button" onclick="deletePreviewedImage()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Görseli Sil</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GÜNÜ SIFIRLA / ARŞİVLE MODALI -->
+  <div id="resetDayModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-amber-600">
+        <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
+          <i data-lucide="archive" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Günü Sıfırla / Arşivle</h3>
+          <p class="text-xs text-slate-500">Yeni güne başlamadan önce tüm günü arşivleyebilirsiniz</p>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <strong>Tüm Günü PDF Olarak İndir ve Sıfırla</strong> seçeneğine tıkladığınızda <strong>KMR B., HZRLK B., MNTJ B. ve UKP B.</strong> bölümlerinin tamamı tek yatay A4 sayfaya sığacak şekilde PDF olarak kaydedilir ve ardından saatlik adetler ile görseller sıfırlanır.
+      </p>
+
+      <div class="flex flex-col gap-2">
+        <button type="button" onclick="exportAllDayPDFAndReset()" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span>Tüm Günü PDF Olarak İndir ve Sıfırla</span>
+        </button>
+        <button type="button" onclick="resetAllDayOnly()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+          PDF İndirmeden Sadece Sıfırla
+        </button>
+        <button type="button" onclick="closeResetDayModal()" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+          Vazgeç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONEL SİLME ONAY MODALI -->
+  <div id="deleteRowModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900">Personeli Sil</h3>
+      <p class="text-xs sm:text-sm text-slate-600">Bu personel satırını tablodan silmek istediğinize emin misiniz?</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeDeleteRowModal()" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">Vazgeç</button>
+        <button type="button" onclick="confirmDeleteRow()" class="flex-1 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST BİLDİRİM ALANI -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const DEPARTMENTS = [
+      { id: 'KMR', code: 'KMR B.', fullName: 'Kemer Bölümü', color: '#00B050', textColor: '#ffffff', badgeCls: 'bg-emerald-100 text-emerald-800' },
+      { id: 'HZRLK', code: 'HZRLK B.', fullName: 'Hazırlık Bölümü', color: '#EAB308', textColor: '#0f172a', badgeCls: 'bg-amber-100 text-amber-800' },
+      { id: 'MNTJ', code: 'MNTJ B.', fullName: 'Montaj Bölümü', color: '#FF0000', textColor: '#ffffff', badgeCls: 'bg-red-100 text-red-800' },
+      { id: 'UKP', code: 'UKP B.', fullName: 'Ütü / Kalite / Paketleme', color: '#7030A0', textColor: '#ffffff', badgeCls: 'bg-purple-100 text-purple-800' }
+    ];
+
+    const TIME_SLOTS = [
+      "07:30 - 08:30",
+      "08:30 - 09:30",
+      "09:45 - 10:45",
+      "10:45 - 12:00",
+      "13:00 - 14:00",
+      "14:00 - 15:00",
+      "15:00 - 16:00",
+      "16:15 - 17:00",
+      "17:00 - 18:00"
+    ];
+
+    const FIXED_IMAGE_TITLE = 'poskıran konfeksiyon kalite güvence';
+    const FIXED_IMAGE_FILENAME = 'poskiran_konfeksiyon_kalite_guvence.jpg';
+
+    const ROOM_PREF_KEY = 'poskiran_kalite_room_code';
+    const SYNC_PREFIX = 'poskiran_kalite_sync_';
+    const PROD_SYNC_PREFIX = 'poskiran_sync_';
+    const CLOUD_KV_BASE = 'https://keyvalue.immanuel.co/api/KeyVal';
+    const CLOUD_KV_APP_KEY = 'poskiran2026konfeksiyon';
+    const CLOUD_NTFY_BASE = 'https://ntfy.sh';
+    const CLOUD_TEXTDB_BASE = 'https://textdb.dev/api/data';
+
+    function normalizeRoomCode(roomCode) {
+      return String(roomCode || 'POSKIRAN-ANA')
+        .trim()
+        .toUpperCase()
+        .replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G')
+        .replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C')
+        .replace(/[^A-Z0-9_-]/g, '') || 'POSKIRAN-ANA';
+    }
+
+    function getSavedRoomCode() {
+      try {
+        return normalizeRoomCode(localStorage.getItem(ROOM_PREF_KEY));
+      } catch (e) {
+        return 'POSKIRAN-ANA';
+      }
+    }
+
+    function getRoomSlotName(roomCode) {
+      return `${normalizeRoomCode(roomCode)}_kalite`;
+    }
+
+    function getProdSlotName(roomCode) {
+      return `${normalizeRoomCode(roomCode)}_prod`;
+    }
+
+    function getStorageKey(roomCode) {
+      return `${SYNC_PREFIX}${getRoomSlotName(roomCode)}`;
+    }
+
+    function getProdStorageKey(roomCode) {
+      return `${PROD_SYNC_PREFIX}${getProdSlotName(roomCode)}`;
+    }
+
+    function getNtfyTopic(slotName) {
+      return `poskiran_konf_${slotName.toLowerCase().replace(/[^a-z0-9_]/g, '_')}`;
+    }
+
+    function createDefaultState(roomCode) {
+      return {
+        roomCode: normalizeRoomCode(roomCode),
+        updatedAt: 0,
+        departments: { KMR: [], HZRLK: [], MNTJ: [], UKP: [] }
+      };
+    }
+
+    function loadLocalState(roomCode) {
+      try {
+        const raw = localStorage.getItem(getStorageKey(roomCode));
+        if (!raw) return createDefaultState(roomCode);
+        const parsed = JSON.parse(raw);
+        const src = parsed.production || parsed.departments || {};
+        return {
+          roomCode: normalizeRoomCode(roomCode),
+          updatedAt: Number(parsed.updatedAt) || 0,
+          departments: {
+            KMR: Array.isArray(src.KMR) ? src.KMR : [],
+            HZRLK: Array.isArray(src.HZRLK) ? src.HZRLK : [],
+            MNTJ: Array.isArray(src.MNTJ) ? src.MNTJ : [],
+            UKP: Array.isArray(src.UKP) ? src.UKP : []
+          }
+        };
+      } catch (e) {
+        return createDefaultState(roomCode);
+      }
+    }
+
+    let appState = loadLocalState(getSavedRoomCode());
+    let activeDept = 'KMR';
+    let rowIdToDelete = null;
+    let pendingImageTarget = null; // { rowId, slotIdx }
+    let previewingImageTarget = null; // { rowId, slotIdx }
+    let saveDebounceTimer = null;
+    let cloudPollInterval = null;
+    let lastPushedAt = 0;
+    let broadcastChannel = null;
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(getStorageKey(appState.roomCode), JSON.stringify({
+          roomCode: appState.roomCode,
+          updatedAt: appState.updatedAt,
+          production: appState.departments,
+          departments: appState.departments
+        }));
+      } catch (e) {
+        showToast('Yerel depolama doldu! Eski görselleri temizleyebilirsiniz.', true);
+      }
+    }
+
+    function setupBroadcastChannel() {
+      if (typeof BroadcastChannel === 'undefined') return;
+      if (broadcastChannel) broadcastChannel.close();
+      broadcastChannel = new BroadcastChannel('poskiran_kalite_sync_bus');
+      broadcastChannel.onmessage = (event) => {
+        const msg = event.data;
+        if (!msg || msg.type !== 'KALITE_UPDATE' || msg.roomCode !== appState.roomCode) return;
+        const ts = Number(msg.updatedAt) || 0;
+        if (ts > (Number(appState.updatedAt) || 0) && (msg.production || msg.departments)) {
+          applyIncomingDepartments(msg.production || msg.departments, ts, 'Sekme Senkron Aktif');
+        }
+      };
+    }
+
+    function applyIncomingDepartments(depts, remoteTs, label = 'Bulut Senkron Aktif') {
+      appState.departments = {
+        KMR: Array.isArray(depts.KMR) ? depts.KMR : [],
+        HZRLK: Array.isArray(depts.HZRLK) ? depts.HZRLK : [],
+        MNTJ: Array.isArray(depts.MNTJ) ? depts.MNTJ : [],
+        UKP: Array.isArray(depts.UKP) ? depts.UKP : []
+      };
+      appState.updatedAt = Number(remoteTs) || Date.now();
+      saveLocalState();
+      renderAll();
+      updateSyncUI('online', `${label} • Son: ${formatTimeNow()}`);
+    }
+
+    function mergePersonnelFromProd(prodDepts) {
+      let changed = false;
+      const merged = {};
+      DEPARTMENTS.forEach(d => {
+        const prodList = Array.isArray(prodDepts?.[d.id]) ? prodDepts[d.id] : [];
+        const existingList = Array.isArray(appState.departments[d.id]) ? appState.departments[d.id] : [];
+        const existingMap = new Map(existingList.map(r => [r.id, r]));
+
+        merged[d.id] = prodList.map(p => {
+          const ex = existingMap.get(p.id);
+          if (ex) {
+            if (ex.name !== (p.name || '') || ex.operation !== (p.operation || '')) {
+              changed = true;
+            }
+            return {
+              ...ex,
+              name: p.name || '',
+              operation: p.operation || ''
+            };
+          }
+          changed = true;
+          return {
+            id: p.id,
+            name: p.name || '',
+            operation: p.operation || '',
+            hourlyTarget: 0,
+            slots: Array(9).fill(null),
+            slotImages: Array(9).fill(null)
+          };
+        });
+
+        if (merged[d.id].length !== existingList.length) {
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        appState.departments = merged;
+        saveLocalState();
+        renderAll();
+      }
+      return changed;
+    }
+
+    function loadLocalProdPersonnel(roomCode) {
+      try {
+        const raw = localStorage.getItem(getProdStorageKey(roomCode));
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        const src = parsed.production || parsed.departments;
+        if (src) {
+          return mergePersonnelFromProd(src);
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function pullProdPersonnelFromCloud(roomCode) {
+      if (!navigator.onLine) return false;
+      const slotName = getProdSlotName(roomCode);
+      let remoteDepts = null;
+
+      try {
+        const ctrl = new AbortController();
+        const tId = setTimeout(() => ctrl.abort(), 6000);
+        const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}?_=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        clearTimeout(tId);
+        if (tdbRes.ok) {
+          const rawText = (await tdbRes.text()).trim();
+          if (rawText && rawText.startsWith('{')) {
+            const parsed = JSON.parse(rawText);
+            remoteDepts = parsed.production || parsed.departments || null;
+          }
+        }
+      } catch (e) {}
+
+      if (!remoteDepts) {
+        try {
+          const topic = getNtfyTopic(slotName);
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 7000);
+          const ntfyRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}/json?poll=1&since=24h&_=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: ctrl.signal
+          });
+          clearTimeout(tId);
+          if (ntfyRes.ok) {
+            const lines = (await ntfyRes.text()).trim().split('\n');
+            for (let i = lines.length - 1; i >= 0; i--) {
+              if (!lines[i]) continue;
+              try {
+                const ev = JSON.parse(lines[i]);
+                if (ev.event === 'message' && ev.message && ev.message.trim().startsWith('{')) {
+                  const msgData = JSON.parse(ev.message);
+                  if (msgData && (msgData.production || msgData.departments)) {
+                    remoteDepts = msgData.production || msgData.departments;
+                    break;
+                  }
+                }
+              } catch (err) {}
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (remoteDepts) {
+        mergePersonnelFromProd(remoteDepts);
+        return true;
+      }
+      return false;
+    }
+
+    async function pushToRestCloud(payload) {
+      const slotName = getRoomSlotName(payload.roomCode);
+      const serialized = JSON.stringify(payload);
+      let okAny = false;
+
+      try {
+        const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: serialized
+        });
+        if (tdbRes.ok) okAny = true;
+      } catch (e) {}
+
+      try {
+        const topic = getNtfyTopic(slotName);
+        const pubRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}`, {
+          method: 'POST',
+          body: serialized
+        });
+        if (pubRes.ok) okAny = true;
+      } catch (e) {}
+
+      try {
+        if (serialized.length < 1800) {
+          const kvRes = await fetch(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${encodeURIComponent(slotName)}/${encodeURIComponent(serialized)}`, {
+            method: 'GET',
+            cache: 'no-store'
+          });
+          if (kvRes.ok) okAny = true;
+        }
+      } catch (e) {}
+
+      return okAny;
+    }
+
+    async function pullFromRestCloud(roomCode, pushIfEmpty = false) {
+      if (!navigator.onLine) {
+        updateSyncUI('offline', 'Çevrimdışı (Yerel Mod)');
+        return false;
+      }
+      const slotName = getRoomSlotName(roomCode);
+      let latestRemote = null;
+      let reachOk = false;
+
+      try {
+        const ctrl = new AbortController();
+        const tId = setTimeout(() => ctrl.abort(), 6000);
+        const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}?_=${Date.now()}`, {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        clearTimeout(tId);
+        if (tdbRes.ok) {
+          reachOk = true;
+          const rawText = (await tdbRes.text()).trim();
+          if (rawText && rawText.startsWith('{')) {
+            const parsed = JSON.parse(rawText);
+            if (parsed && (parsed.production || parsed.departments)) {
+              latestRemote = parsed;
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (!latestRemote) {
+        try {
+          const topic = getNtfyTopic(slotName);
+          const ctrl = new AbortController();
+          const tId = setTimeout(() => ctrl.abort(), 7000);
+          const ntfyRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}/json?poll=1&since=24h&_=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: ctrl.signal
+          });
+          clearTimeout(tId);
+          if (ntfyRes.ok) {
+            reachOk = true;
+            const lines = (await ntfyRes.text()).trim().split('\n');
+            for (let i = lines.length - 1; i >= 0; i--) {
+              if (!lines[i]) continue;
+              try {
+                const ev = JSON.parse(lines[i]);
+                if (ev.event === 'message' && ev.message && ev.message.trim().startsWith('{')) {
+                  const msgData = JSON.parse(ev.message);
+                  if (msgData && (msgData.production || msgData.departments)) {
+                    latestRemote = msgData;
+                    break;
+                  }
+                }
+              } catch (err) {}
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (latestRemote) {
+        const remoteDepts = latestRemote.production || latestRemote.departments;
+        const remoteTs = Number(latestRemote.updatedAt) || 0;
+        if (remoteDepts && remoteTs > (Number(appState.updatedAt) || 0) && Date.now() - lastPushedAt > 1500) {
+          applyIncomingDepartments(remoteDepts, remoteTs, 'Bulut Senkron Aktif');
+          return true;
+        }
+      } else if (pushIfEmpty && (Number(appState.updatedAt) || 0) > 0) {
+        await pushStateToCloud();
+      }
+
+      if (reachOk) {
+        updateSyncUI('online', `Bulut Senkron Aktif • Son: ${formatTimeNow()}`);
+      } else {
+        updateSyncUI('offline', 'Buluta Ulaşılamıyor');
+      }
+      return reachOk;
+    }
+
+    async function pushStateToCloud() {
+      const nowTs = Date.now();
+      appState.updatedAt = nowTs;
+      lastPushedAt = nowTs;
+      saveLocalState();
+
+      const payload = {
+        roomCode: appState.roomCode,
+        updatedAt: nowTs,
+        production: appState.departments,
+        departments: appState.departments
+      };
+
+      if (broadcastChannel) {
+        broadcastChannel.postMessage({
+          type: 'KALITE_UPDATE',
+          roomCode: appState.roomCode,
+          updatedAt: nowTs,
+          production: appState.departments
+        });
+      }
+
+      updateSyncUI('syncing', 'Buluta gönderiliyor...');
+      const ok = await pushToRestCloud(payload);
+      if (ok) {
+        updateSyncUI('online', `Bulut Senkron Aktif • Son: ${formatTimeNow()}`);
+      } else {
+        updateSyncUI('offline', 'Yerel Mod (Bağlantı Hatası)');
+      }
+    }
+
+    function scheduleSave() {
+      saveLocalState();
+      clearTimeout(saveDebounceTimer);
+      updateSyncUI('syncing', 'Kaydediliyor...');
+      saveDebounceTimer = setTimeout(() => {
+        pushStateToCloud();
+      }, 350);
+    }
+
+    function startCloudPolling(roomCode) {
+      if (cloudPollInterval) clearInterval(cloudPollInterval);
+      pullFromRestCloud(roomCode, false);
+      pullProdPersonnelFromCloud(roomCode);
+      cloudPollInterval = setInterval(() => {
+        if (!document.hidden) {
+          pullFromRestCloud(appState.roomCode, false);
+          pullProdPersonnelFromCloud(appState.roomCode);
+        }
+      }, 8000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        pullFromRestCloud(appState.roomCode, false);
+        pullProdPersonnelFromCloud(appState.roomCode);
+      }
+    });
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString('tr-TR');
+    }
+
+    function updateSyncUI(status, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      const badge = document.getElementById('syncStatusBadge');
+      if (!dot || !label || !badge) return;
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full';
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 font-semibold';
+      if (status === 'online') {
+        dot.classList.add('bg-emerald-400');
+        badge.classList.add('text-emerald-300');
+      } else if (status === 'syncing') {
+        dot.classList.add('bg-amber-400', 'animate-ping');
+        badge.classList.add('text-amber-300');
+      } else {
+        dot.classList.add('bg-red-400');
+        badge.classList.add('text-red-300');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // --- GÖRSEL EKLEME, SIKIŞTIRMA VE ÖNİZLEME ---
+    function compressImageFile(file, maxDim = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.triggerSlotImageUpload = (rowId, slotIdx) => {
+      pendingImageTarget = { rowId, slotIdx };
+      const inp = document.getElementById('hiddenSlotImageInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    };
+
+    window.handleSlotImageSelected = async (event) => {
+      const file = event.target?.files?.[0];
+      if (!file || !pendingImageTarget) return;
+      const { rowId, slotIdx } = pendingImageTarget;
+      pendingImageTarget = null;
+
+      try {
+        showToast('Görsel hazırlanıyor...');
+        const dataUrl = await compressImageFile(file);
+        const list = appState.departments[activeDept] || [];
+        const row = list.find(r => r.id === rowId);
+        if (!row) return;
+        if (!Array.isArray(row.slotImages)) row.slotImages = Array(9).fill(null);
+        row.slotImages[slotIdx] = {
+          name: FIXED_IMAGE_TITLE,
+          dataUrl,
+          addedAt: Date.now()
+        };
+        renderAll();
+        scheduleSave();
+        showToast(`"${FIXED_IMAGE_TITLE}" görseli eklendi.`);
+      } catch (e) {
+        showToast('Görsel eklenirken hata oluştu.', true);
+      }
+    };
+
+    window.openSlotImagePreview = (rowId, slotIdx) => {
+      const list = appState.departments[activeDept] || [];
+      const row = list.find(r => r.id === rowId);
+      const imgObj = row?.slotImages?.[slotIdx];
+      if (!imgObj || !imgObj.dataUrl) {
+        window.triggerSlotImageUpload(rowId, slotIdx);
+        return;
+      }
+
+      previewingImageTarget = { rowId, slotIdx };
+      document.getElementById('previewModalImg').src = imgObj.dataUrl;
+      const timeStr = TIME_SLOTS[slotIdx] || '';
+      const addedStr = imgObj.addedAt ? new Date(imgObj.addedAt).toLocaleString('tr-TR') : '';
+      document.getElementById('previewMetaText').textContent = `${row.name || 'PERSONEL'} • ${timeStr}${addedStr ? ` • ${addedStr}` : ''}`;
+
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeImagePreviewModal = () => {
+      previewingImageTarget = null;
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.replacePreviewedImage = () => {
+      if (!previewingImageTarget) return;
+      const { rowId, slotIdx } = previewingImageTarget;
+      closeImagePreviewModal();
+      window.triggerSlotImageUpload(rowId, slotIdx);
+    };
+
+    window.downloadPreviewedImage = () => {
+      const imgEl = document.getElementById('previewModalImg');
+      if (!imgEl || !imgEl.src) return;
+      const link = document.createElement('a');
+      link.download = FIXED_IMAGE_FILENAME;
+      link.href = imgEl.src;
+      link.click();
+      showToast(`"${FIXED_IMAGE_FILENAME}" indirildi.`);
+    };
+
+    window.deletePreviewedImage = () => {
+      if (!previewingImageTarget) return;
+      const { rowId, slotIdx } = previewingImageTarget;
+      const list = appState.departments[activeDept] || [];
+      const row = list.find(r => r.id === rowId);
+      if (row && Array.isArray(row.slotImages)) {
+        row.slotImages[slotIdx] = null;
+      }
+      closeImagePreviewModal();
+      renderAll();
+      scheduleSave();
+      showToast('Görsel kaldırıldı.');
+    };
+
+    function getDeptMetrics(deptId) {
+      const list = Array.isArray(appState.departments[deptId]) ? appState.departments[deptId] : [];
+      let totalTarget = 0;
+      let totalActual = 0;
+      const slotSums = Array(9).fill(0);
+      let hourlySum = 0;
+
+      const rows = list.map(r => {
+        const slots = Array.isArray(r.slots) ? r.slots : Array(9).fill(null);
+        const slotImages = Array.isArray(r.slotImages) ? r.slotImages : Array(9).fill(null);
+        const hTarget = Math.max(0, Number(r.hourlyTarget) || 0);
+        const total = hTarget * 9;
+        const actual = slots.reduce((s, v) => {
+          if (v === null || v === undefined || v === '') return s;
+          return s + (Number(v) || 0);
+        }, 0);
+        slots.forEach((v, i) => {
+          if (v !== null && v !== undefined && v !== '') slotSums[i] += Number(v) || 0;
+        });
+        hourlySum += hTarget;
+        totalTarget += total;
+        totalActual += actual;
+        const diff = actual - total;
+        const pct = total > 0 ? Math.round((actual / total) * 100) : (actual > 0 ? 100 : 0);
+        return { ...r, slots, slotImages, hTarget, total, actual, diff, pct };
+      });
+
+      const totalDiff = totalActual - totalTarget;
+      const totalPct = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : (totalActual > 0 ? 100 : 0);
+      return { rows, hourlySum, slotSums, totalTarget, totalActual, totalDiff, totalPct };
+    }
+
+    window.applyRoomCode = async () => {
+      const inp = document.getElementById('roomCodeInput');
+      const val = normalizeRoomCode(inp.value);
+      inp.value = val;
+      try { localStorage.setItem(ROOM_PREF_KEY, val); } catch (e) {}
+      appState = loadLocalState(val);
+      loadLocalProdPersonnel(val);
+      renderAll();
+      startCloudPolling(val);
+      await pullFromRestCloud(val, false);
+      await pullProdPersonnelFromCloud(val);
+      showToast(`Senkron kodu "${val}" olarak bağlandı.`);
+    };
+
+    window.forceSyncNow = async () => {
+      const icon = document.getElementById('syncSpinIcon');
+      if (icon) icon.classList.add('animate-spin');
+      await pushStateToCloud();
+      await pullFromRestCloud(appState.roomCode, false);
+      await pullProdPersonnelFromCloud(appState.roomCode);
+      if (icon) setTimeout(() => icon.classList.remove('animate-spin'), 450);
+      showToast(`"${appState.roomCode}" odası eşitlendi.`);
+    };
+
+    window.setActiveDept = (deptId) => {
+      activeDept = deptId;
+      renderAll();
+    };
+
+    window.addPersonnelRow = () => {
+      const list = appState.departments[activeDept] || [];
+      list.push({
+        id: `${activeDept}-${Date.now()}`,
+        name: '',
+        operation: '',
+        hourlyTarget: 0,
+        slots: Array(9).fill(null),
+        slotImages: Array(9).fill(null)
+      });
+      appState.departments[activeDept] = list;
+      renderAll();
+      scheduleSave();
+    };
+
+    window.updateRowField = (rowId, field, value) => {
+      const list = appState.departments[activeDept] || [];
+      const row = list.find(r => r.id === rowId);
+      if (!row) return;
+      if (field === 'hourlyTarget') {
+        row.hourlyTarget = Math.max(0, Number(value) || 0);
+        renderAll();
+      } else {
+        row[field] = String(value || '').toUpperCase();
+      }
+      scheduleSave();
+    };
+
+    window.updateSlotValue = (rowId, slotIdx, rawVal) => {
+      const list = appState.departments[activeDept] || [];
+      const row = list.find(r => r.id === rowId);
+      if (!row) return;
+      if (!Array.isArray(row.slots)) row.slots = Array(9).fill(null);
+      if (rawVal === '' || rawVal === null) {
+        row.slots[slotIdx] = null;
+      } else {
+        row.slots[slotIdx] = Math.max(0, Number(rawVal) || 0);
+      }
+      renderAll();
+      scheduleSave();
+    };
+
+    window.askDeleteRow = (rowId) => {
+      rowIdToDelete = rowId;
+      const modal = document.getElementById('deleteRowModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeDeleteRowModal = () => {
+      rowIdToDelete = null;
+      const modal = document.getElementById('deleteRowModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.confirmDeleteRow = () => {
+      if (rowIdToDelete) {
+        appState.departments[activeDept] = (appState.departments[activeDept] || []).filter(r => r.id !== rowIdToDelete);
+        renderAll();
+        scheduleSave();
+        showToast('Personel satırı silindi.');
+      }
+      closeDeleteRowModal();
+    };
+
+    window.openResetDayModal = () => {
+      const modal = document.getElementById('resetDayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeResetDayModal = () => {
+      const modal = document.getElementById('resetDayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function performResetDay() {
+      DEPARTMENTS.forEach(d => {
+        appState.departments[d.id] = (appState.departments[d.id] || []).map(r => ({
+          ...r,
+          slots: Array(9).fill(null),
+          slotImages: Array(9).fill(null)
+        }));
+      });
+      renderAll();
+      scheduleSave();
+    }
+
+    window.resetAllDayOnly = () => {
+      performResetDay();
+      closeResetDayModal();
+      showToast('Tüm bölümlerin saatlik adetleri ve görselleri sıfırlandı.');
+    };
+
+    // Tüm Bölümleri Tek Yatay A4 Sayfaya Sığdıran PDF Arşiv + Sıfırlama
+    window.exportAllDayPDFAndReset = async () => {
+      closeResetDayModal();
+      showToast('Tüm gün raporu PDF olarak hazırlanıyor...');
+
+      const container = document.createElement('div');
+      container.style.position = 'fixed';
+      container.style.left = '-9999px';
+      container.style.top = '0';
+      container.style.width = '1480px';
+      container.style.background = '#ffffff';
+      container.style.padding = '20px';
+      container.style.fontFamily = 'Inter, sans-serif';
+
+      const dateStr = new Date().toLocaleDateString('tr-TR');
+      let html = `
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f172a;padding-bottom:10px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:20px;font-weight:900;color:#0f172a;">POSKIRAN KONFEKSİYON — KALİTE GÜVENCE GÜNLÜK RAPORU</div>
+            <div style="font-size:12px;color:#475569;margin-top:2px;">Senkron Kodu: ${escapeHtml(appState.roomCode)}</div>
+          </div>
+          <div style="font-size:14px;font-weight:800;color:#dc2626;">TARİH: ${dateStr}</div>
+        </div>
+      `;
+
+      DEPARTMENTS.forEach(dept => {
+        const m = getDeptMetrics(dept.id);
+        html += `
+          <div style="margin-bottom:16px;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;">
+            <div style="background:${dept.color};color:${dept.textColor};padding:8px 12px;display:flex;justify-content:space-between;font-weight:900;font-size:13px;">
+              <span>${dept.code} — ${dept.fullName} (${m.rows.length} Personel)</span>
+              <span>T.Kontrol: ${m.totalTarget} | Adet: ${m.totalActual} | Fark: ${m.totalDiff > 0 ? '+' : ''}${m.totalDiff} (%${m.totalPct})</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;">
+              <thead>
+                <tr style="background:#f1f5f9;border-bottom:1px solid #cbd5e1;font-weight:800;">
+                  <th style="padding:6px;text-align:left;border-right:1px solid #e2e8f0;width:150px;">PERSONEL ADI</th>
+                  <th style="padding:6px;text-align:left;border-right:1px solid #e2e8f0;width:140px;">BÖLÜM</th>
+                  <th style="padding:6px;border-right:1px solid #e2e8f0;">S.KONTROL</th>
+                  ${TIME_SLOTS.map(t => `<th style="padding:5px;border-right:1px solid #e2e8f0;">${t.replace(' - ', '<br/>')}</th>`).join('')}
+                  <th style="padding:6px;border-right:1px solid #e2e8f0;">T.KONTROL</th>
+                  <th style="padding:6px;border-right:1px solid #e2e8f0;">ADET</th>
+                  <th style="padding:6px;">FARK / %</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${m.rows.length === 0 ? `<tr><td colspan="15" style="padding:10px;color:#94a3b8;">Kayıt yok</td></tr>` : m.rows.map(r => `
+                  <tr style="border-bottom:1px solid #e2e8f0;">
+                    <td style="padding:5px 6px;text-align:left;font-weight:700;border-right:1px solid #e2e8f0;">${escapeHtml(r.name || '-')}</td>
+                    <td style="padding:5px 6px;text-align:left;border-right:1px solid #e2e8f0;">${escapeHtml(r.operation || '-')}</td>
+                    <td style="padding:5px;font-weight:700;background:#fefce8;border-right:1px solid #e2e8f0;">${r.hTarget}</td>
+                    ${r.slots.map((v, i) => {
+                      const has = v !== null && v !== undefined && v !== '';
+                      const n = has ? Number(v) : 0;
+                      const hasImg = Boolean(r.slotImages?.[i]?.dataUrl);
+                      const bg = !has ? '#fff' : (n < r.hTarget ? '#fee2e2' : '#dcfce7');
+                      const clr = !has ? '#94a3b8' : (n < r.hTarget ? '#dc2626' : '#15803d');
+                      return `<td style="padding:5px;font-weight:700;background:${bg};color:${clr};border-right:1px solid #e2e8f0;">${has ? n : '-'}${hasImg ? ' 📷' : ''}</td>`;
+                    }).join('')}
+                    <td style="padding:5px;font-weight:700;background:#f8fafc;border-right:1px solid #e2e8f0;">${r.total}</td>
+                    <td style="padding:5px;font-weight:800;color:#1d4ed8;background:#eff6ff;border-right:1px solid #e2e8f0;">${r.actual}</td>
+                    <td style="padding:5px;font-weight:800;background:${r.diff < 0 ? '#fee2e2' : '#dcfce7'};color:${r.diff < 0 ? '#991b1b' : '#166534'};">${r.diff > 0 ? '+' : ''}${r.diff} (%${r.pct})</td>
+                  </tr>
+                `).join('')}
+                <tr style="background:#0f172a;color:#fff;font-weight:900;">
+                  <td colspan="2" style="padding:6px;text-align:left;border-right:1px solid #334155;">${dept.code} GENEL TOPLAM</td>
+                  <td style="padding:6px;color:#fcd34d;border-right:1px solid #334155;">${m.hourlySum}</td>
+                  ${m.slotSums.map(s => `<td style="padding:6px;border-right:1px solid #334155;">${s}</td>`).join('')}
+                  <td style="padding:6px;color:#fcd34d;border-right:1px solid #334155;">${m.totalTarget}</td>
+                  <td style="padding:6px;color:#60a5fa;border-right:1px solid #334155;">${m.totalActual}</td>
+                  <td style="padding:6px;background:${m.totalDiff < 0 ? '#dc2626' : '#16a34a'};">${m.totalDiff > 0 ? '+' : ''}${m.totalDiff} (%${m.totalPct})</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+      document.body.appendChild(container);
+
+      try {
+        const canvas = await html2canvas(container, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const uw = pw - margin * 2;
+        const uh = ph - margin * 2;
+        let iw = uw;
+        let ih = (canvas.height * uw) / canvas.width;
+        if (ih > uh) {
+          ih = uh;
+          iw = (canvas.width * uh) / canvas.height;
+        }
+        const xOff = margin + (uw - iw) / 2;
+        const yOff = margin + (uh - ih) / 2;
+        pdf.addImage(imgData, 'PNG', xOff, yOff, iw, ih);
+        pdf.save(`POSKIRAN_KALITE_GUVENCE_TUM_GUN_${new Date().toISOString().slice(0, 10)}.pdf`);
+        performResetDay();
+        showToast('Tüm gün PDF olarak indirildi ve veriler sıfırlandı.');
+      } catch (e) {
+        console.error(e);
+        showToast('PDF oluşturulurken hata oluştu.', true);
+      } finally {
+        container.remove();
+      }
+    };
+
+    window.exportActiveDeptPNG = async () => {
+      const card = document.getElementById('activeDeptCard');
+      if (!card) return;
+      showToast('PNG hazırlanıyor...');
+      try {
+        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const link = document.createElement('a');
+        link.download = `POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG indirildi.');
+      } catch (e) {
+        showToast('PNG hatası oluştu.', true);
+      }
+    };
+
+    window.exportActiveDeptPDF = async () => {
+      const card = document.getElementById('activeDeptCard');
+      if (!card) return;
+      showToast('PDF hazırlanıyor...');
+      try {
+        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        let iw = pw - margin * 2;
+        let ih = (canvas.height * iw) / canvas.width;
+        if (ih > ph - margin * 2) {
+          ih = ph - margin * 2;
+          iw = (canvas.width * ih) / canvas.height;
+        }
+        pdf.addImage(imgData, 'PNG', margin, margin, iw, ih);
+        pdf.save(`POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast('PDF indirildi.');
+      } catch (e) {
+        showToast('PDF hatası oluştu.', true);
+      }
+    };
+
+    window.exportActiveDeptExcel = () => {
+      const dept = DEPARTMENTS.find(d => d.id === activeDept);
+      const m = getDeptMetrics(activeDept);
+      const aoa = [
+        [`POSKIRAN KONFEKSİYON — KALİTE GÜVENCE — ${dept.code} (${dept.fullName})`],
+        [`Tarih: ${new Date().toLocaleString('tr-TR')}`, `Senkron Kodu: ${appState.roomCode}`],
+        [],
+        ['PERSONEL ADI', 'BÖLÜM', 'S.KONTROL ADETİ', ...TIME_SLOTS, 'T.KONTROL ADETİ', 'ADET TOPLAM', 'FARK / KALAN', 'PERFORMANS %']
+      ];
+      m.rows.forEach(r => {
+        aoa.push([r.name, r.operation, r.hTarget, ...r.slots.map(v => v ?? ''), r.total, r.actual, r.diff, `%${r.pct}`]);
+      });
+      aoa.push([`${dept.code} GENEL TOPLAM`, `${m.rows.length} Personel`, m.hourlySum, ...m.slotSums, m.totalTarget, m.totalActual, m.totalDiff, `%${m.totalPct}`]);
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, dept.code.replace('.', ''));
+      XLSX.writeFile(wb, `POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Excel (.xlsx) indirildi.');
+    };
+
+    function renderAll() {
+      const roomInp = document.getElementById('roomCodeInput');
+      if (roomInp && document.activeElement !== roomInp) roomInp.value = appState.roomCode;
+
+      const tabsEl = document.getElementById('deptTabsContainer');
+      tabsEl.innerHTML = DEPARTMENTS.map(d => {
+        const m = getDeptMetrics(d.id);
+        const isSel = d.id === activeDept;
+        return `
+          <button type="button" onclick="setActiveDept('${d.id}')"
+            class="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 border transition cursor-pointer ${
+              isSel
+                ? 'shadow-sm'
+                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
+            }"
+            style="${isSel ? `background-color:${d.color};color:${d.textColor};border-color:${d.color};` : ''}">
+            <span class="w-2.5 h-2.5 rounded-full" style="background-color:${d.color}"></span>
+            <span>${d.code}</span>
+            <span class="px-1.5 py-0.5 rounded bg-black/15 font-mono-num text-[10px]">${m.totalActual}/${m.totalTarget}</span>
+          </button>
+        `;
+      }).join('');
+
+      const dept = DEPARTMENTS.find(d => d.id === activeDept);
+      const m = getDeptMetrics(activeDept);
+
+      document.getElementById('activeDeptColorBar').style.backgroundColor = dept.color;
+      document.getElementById('activeDeptTitle').textContent = dept.code;
+      const badge = document.getElementById('activeDeptFullNameBadge');
+      badge.textContent = dept.fullName;
+      badge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${dept.badgeCls}`;
+
+      document.getElementById('deptTotalTarget').textContent = m.totalTarget.toLocaleString('tr-TR');
+      document.getElementById('deptTotalActual').textContent = m.totalActual.toLocaleString('tr-TR');
+      const diffEl = document.getElementById('deptTotalDiff');
+      const diffCard = document.getElementById('deptDiffCard');
+      diffEl.textContent = `${m.totalDiff > 0 ? '+' : ''}${m.totalDiff} (%${m.totalPct})`;
+      const isNeg = m.totalDiff < 0;
+      diffCard.className = `px-3 sm:px-4 py-2 rounded-xl border text-center ${isNeg ? 'bg-red-50 border-red-200' : 'bg-emerald-50 border-emerald-200'}`;
+      diffEl.className = `text-lg sm:text-xl font-black font-mono-num ${isNeg ? 'text-red-700' : 'text-emerald-700'}`;
+
+      const headRow = document.getElementById('productionHeadRow');
+      headRow.style.backgroundColor = dept.color;
+      headRow.style.color = dept.textColor;
+      headRow.innerHTML = `
+        <th class="px-3 py-2.5 border-r border-black/15 min-w-[150px]">PERSONEL ADI</th>
+        <th class="px-3 py-2.5 border-r border-black/15 min-w-[130px]">BÖLÜM</th>
+        <th class="px-2 py-2.5 border-r border-black/15 text-center w-24">S.KONTROL<br/>ADETİ</th>
+        ${TIME_SLOTS.map(t => `<th class="px-1.5 py-2.5 border-r border-black/15 text-center min-w-[78px]">${t.replace(' - ', '<br/>')}</th>`).join('')}
+        <th class="px-2 py-2.5 border-r border-black/15 text-center w-24">T.KONTROL<br/>ADETİ</th>
+        <th class="px-2 py-2.5 border-r border-black/15 text-center w-20">ADET<br/>TOPLAM</th>
+        <th class="px-2 py-2.5 text-center min-w-[105px]">FARK / KALAN</th>
+      `;
+
+      const tbody = document.getElementById('productionTableBody');
+      if (m.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="py-8 text-center text-xs font-semibold text-slate-400">Bu bölümde henüz personel yok. <strong>Üretim Takip Ana Uygulaması</strong> üzerinden aynı senkron koduyla (${escapeHtml(appState.roomCode)}) personel eklendiğinde otomatik görünecektir.</td></tr>`;
+      } else {
+        tbody.innerHTML = m.rows.map(r => {
+          const isRowNeg = r.diff < 0;
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="px-2.5 py-2 border-r border-slate-200 font-bold uppercase text-slate-900 bg-slate-50/40 whitespace-nowrap">
+                ${escapeHtml(r.name || '-')}
+              </td>
+              <td class="px-2.5 py-2 border-r border-slate-200 font-semibold uppercase text-slate-700 bg-slate-50/40 whitespace-nowrap">
+                ${escapeHtml(r.operation || '-')}
+              </td>
+              <td class="p-1 border-r border-slate-200 bg-amber-50/50">
+                <input type="number" min="0" value="${r.hTarget || ''}" placeholder="0"
+                  oninput="updateRowField('${r.id}', 'hourlyTarget', this.value)"
+                  class="w-full py-1.5 text-center font-mono-num font-black text-amber-900 bg-transparent focus:outline-none focus:bg-amber-100 rounded" />
+              </td>
+              ${r.slots.map((v, idx) => {
+                const has = v !== null && v !== undefined && v !== '';
+                const n = has ? Number(v) : 0;
+                const imgObj = r.slotImages?.[idx];
+                const hasImg = Boolean(imgObj && imgObj.dataUrl);
+                const cls = !has ? 'text-slate-400 bg-white' : (n < r.hTarget ? 'bg-red-50 text-red-700 font-extrabold' : 'bg-emerald-50 text-emerald-700 font-extrabold');
+                return `
+                  <td class="p-1 border-r border-slate-200 ${cls}">
+                    <div class="flex flex-col items-center gap-1">
+                      <input type="number" min="0" value="${has ? n : ''}" placeholder="-"
+                        onchange="updateSlotValue('${r.id}', ${idx}, this.value)"
+                        class="w-full py-1 text-center font-mono-num bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 rounded" />
+                      <button type="button"
+                        data-html2canvas-ignore="true"
+                        onclick="openSlotImagePreview('${r.id}', ${idx})"
+                        title="${hasImg ? FIXED_IMAGE_TITLE + ' (Görüntüle)' : FIXED_IMAGE_TITLE + ' (Görsel Ekle)'}"
+                        class="w-full py-0.5 rounded flex items-center justify-center gap-1 text-[10px] font-bold transition cursor-pointer ${
+                          hasImg
+                            ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                            : 'bg-slate-100 hover:bg-slate-200 text-slate-500'
+                        }">
+                        <i data-lucide="${hasImg ? 'image' : 'camera'}" class="w-3 h-3"></i>
+                        <span>${hasImg ? 'Görsel' : 'Ekle'}</span>
+                      </button>
+                    </div>
+                  </td>
+                `;
+              }).join('')}
+              <td class="px-2 py-2 border-r border-slate-200 text-center font-mono-num font-black bg-slate-50">${r.total}</td>
+              <td class="px-2 py-2 border-r border-slate-200 text-center font-mono-num font-black text-blue-700 bg-blue-50/40">${r.actual}</td>
+              <td class="px-2 py-2 text-center font-mono-num font-black ${isRowNeg ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${r.diff > 0 ? '+' : ''}${r.diff} (%${r.pct})
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const tfoot = document.getElementById('productionTableFoot');
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="px-3 py-3 border-r border-slate-700">${dept.code} GENEL TOPLAM (${m.rows.length} Personel)</td>
+          <td class="px-2 py-3 text-center text-amber-300 border-r border-slate-700">${m.hourlySum}</td>
+          ${m.slotSums.map(s => `<td class="px-1.5 py-3 text-center border-r border-slate-700">${s}</td>`).join('')}
+          <td class="px-2 py-3 text-center text-amber-300 border-r border-slate-700">${m.totalTarget}</td>
+          <td class="px-2 py-3 text-center text-sky-400 border-r border-slate-700">${m.totalActual}</td>
+          <td class="px-2 py-3 text-center ${m.totalDiff < 0 ? 'bg-red-600' : 'bg-emerald-600'} text-white">${m.totalDiff > 0 ? '+' : ''}${m.totalDiff} (%${m.totalPct})</td>
+        </tr>
+      `;
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showToast(msg, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold text-white flex items-center gap-2 ${
+        isError ? 'bg-red-600' : 'bg-slate-900 border border-slate-700'
+      }`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${isError ? 'bg-white' : 'bg-emerald-400'}"></span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    window.onload = () => {
+      document.getElementById('liveDateText').textContent = new Date().toLocaleDateString('tr-TR', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      loadLocalProdPersonnel(appState.roomCode);
+      renderAll();
+      setupBroadcastChannel();
+      startCloudPolling(appState.roomCode);
+    };
+  </script>
+</body>
+</html>
