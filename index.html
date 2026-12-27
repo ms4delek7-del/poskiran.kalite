@@ -1477,7 +1477,7 @@
               </td>
               <td class="p-1 border-r border-slate-200 bg-amber-50/50">
                 <input type="number" min="0" value="${r.hTarget || ''}" placeholder="0"
-                  oninput="updateRowField('${r.id}', 'hourlyTarget', this.value)"
+                  onchange="updateRowField('${r.id}', 'hourlyTarget', this.value)"
                   class="w-full py-1.5 text-center font-mono-num font-black text-amber-900 bg-transparent focus:outline-none focus:bg-amber-100 rounded" />
               </td>
               ${r.slots.map((v, idx) => {
