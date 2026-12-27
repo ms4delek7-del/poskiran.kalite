@@ -577,6 +577,12 @@
         const existingList = Array.isArray(appState.departments[d.id]) ? appState.departments[d.id] : [];
         const existingMap = new Map(existingList.map(r => [r.id, r]));
 
+        // Üretim Takip boş gelirse mevcut Kalite Güvence verisini ezme
+        if (prodList.length === 0 && existingList.length > 0) {
+          merged[d.id] = existingList;
+          return;
+        }
+
         merged[d.id] = prodList.map(p => {
           const ex = existingMap.get(p.id);
           if (ex) {
@@ -607,6 +613,7 @@
 
       if (changed) {
         appState.departments = merged;
+        appState.updatedAt = Math.max(Number(appState.updatedAt) || 0, Date.now());
         saveLocalState();
         renderAll();
       }
@@ -691,24 +698,33 @@
       const serialized = JSON.stringify(payload);
       let okAny = false;
 
+      // 1. Birincil kalıcı bulut: textdb.dev (görselli büyük paketleri destekler)
       try {
+        const ctrl = new AbortController();
+        const tId = setTimeout(() => ctrl.abort(), 12000);
         const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}`, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain' },
-          body: serialized
+          body: serialized,
+          signal: ctrl.signal
         });
+        clearTimeout(tId);
         if (tdbRes.ok) okAny = true;
       } catch (e) {}
 
+      // 2. Anlık yayın: ntfy.sh (sadece 3.5 MB altındaki paketlerde gönder)
       try {
-        const topic = getNtfyTopic(slotName);
-        const pubRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}`, {
-          method: 'POST',
-          body: serialized
-        });
-        if (pubRes.ok) okAny = true;
+        if (serialized.length < 3500000) {
+          const topic = getNtfyTopic(slotName);
+          const pubRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}`, {
+            method: 'POST',
+            body: serialized
+          });
+          if (pubRes.ok) okAny = true;
+        }
       } catch (e) {}
 
+      // 3. Yedek: keyvalue.immanuel.co (yalnızca küçük paketler)
       try {
         if (serialized.length < 1800) {
           const kvRes = await fetch(`${CLOUD_KV_BASE}/UpdateValue/${CLOUD_KV_APP_KEY}/${encodeURIComponent(slotName)}/${encodeURIComponent(serialized)}`, {
@@ -733,7 +749,7 @@
 
       try {
         const ctrl = new AbortController();
-        const tId = setTimeout(() => ctrl.abort(), 6000);
+        const tId = setTimeout(() => ctrl.abort(), 8000);
         const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}?_=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store',
@@ -756,8 +772,8 @@
         try {
           const topic = getNtfyTopic(slotName);
           const ctrl = new AbortController();
-          const tId = setTimeout(() => ctrl.abort(), 7000);
-          const ntfyRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}/json?poll=1&since=24h&_=${Date.now()}`, {
+          const tId = setTimeout(() => ctrl.abort(), 8000);
+          const ntfyRes = await fetch(`${CLOUD_NTFY_BASE}/${topic}/json?poll=1&since=all&_=${Date.now()}`, {
             method: 'GET',
             cache: 'no-store',
             signal: ctrl.signal
@@ -1366,32 +1382,6 @@
         card.style.width = prevCardW;
         card.style.maxWidth = prevCardMaxW;
         if (wrap) wrap.style.overflowX = prevOverflow;
-      }
-    };
-
-    window.exportActiveDeptPDF = async () => {
-      const card = document.getElementById('activeDeptCard');
-      if (!card) return;
-      showToast('PDF hazırlanıyor...');
-      try {
-        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-        const imgData = canvas.toDataURL('image/png');
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const pw = pdf.internal.pageSize.getWidth();
-        const ph = pdf.internal.pageSize.getHeight();
-        const margin = 8;
-        let iw = pw - margin * 2;
-        let ih = (canvas.height * iw) / canvas.width;
-        if (ih > ph - margin * 2) {
-          ih = ph - margin * 2;
-          iw = (canvas.width * ih) / canvas.height;
-        }
-        pdf.addImage(imgData, 'PNG', margin, margin, iw, ih);
-        pdf.save(`POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.pdf`);
-        showToast('PDF indirildi.');
-      } catch (e) {
-        showToast('PDF hatası oluştu.', true);
       }
     };
 
