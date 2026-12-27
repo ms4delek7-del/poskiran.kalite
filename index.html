@@ -1153,10 +1153,25 @@
 
     window.exportActiveDeptPNG = async () => {
       const card = document.getElementById('activeDeptCard');
+      const wrap = document.getElementById('deptTableWrap');
+      const tbl = document.getElementById('productionTable');
       if (!card) return;
-      showToast('PNG hazırlanıyor...');
+      showToast('Tüm bölüm PNG olarak hazırlanıyor...');
+      const prevCardW = card.style.width;
+      const prevCardMaxW = card.style.maxWidth;
+      const prevOverflow = wrap ? wrap.style.overflowX : '';
+      const fullW = tbl ? Math.max(tbl.scrollWidth + 16, card.offsetWidth) : card.offsetWidth;
+      card.style.width = `${fullW}px`;
+      card.style.maxWidth = 'none';
+      if (wrap) wrap.style.overflowX = 'visible';
       try {
-        const canvas = await html2canvas(card, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          width: fullW,
+          windowWidth: fullW + 40,
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
         const link = document.createElement('a');
         link.download = `POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.png`;
         link.href = canvas.toDataURL('image/png');
@@ -1164,6 +1179,59 @@
         showToast('PNG indirildi.');
       } catch (e) {
         showToast('PNG hatası oluştu.', true);
+      } finally {
+        card.style.width = prevCardW;
+        card.style.maxWidth = prevCardMaxW;
+        if (wrap) wrap.style.overflowX = prevOverflow;
+      }
+    };
+
+    window.exportActiveDeptPDF = async () => {
+      const card = document.getElementById('activeDeptCard');
+      const wrap = document.getElementById('deptTableWrap');
+      const tbl = document.getElementById('productionTable');
+      if (!card) return;
+      showToast('Tüm bölüm PDF olarak hazırlanıyor...');
+      const prevCardW = card.style.width;
+      const prevCardMaxW = card.style.maxWidth;
+      const prevOverflow = wrap ? wrap.style.overflowX : '';
+      const fullW = tbl ? Math.max(tbl.scrollWidth + 16, card.offsetWidth) : card.offsetWidth;
+      card.style.width = `${fullW}px`;
+      card.style.maxWidth = 'none';
+      if (wrap) wrap.style.overflowX = 'visible';
+      try {
+        const canvas = await html2canvas(card, {
+          scale: 2,
+          width: fullW,
+          windowWidth: fullW + 40,
+          backgroundColor: '#ffffff',
+          useCORS: true
+        });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pw = pdf.internal.pageSize.getWidth();
+        const ph = pdf.internal.pageSize.getHeight();
+        const margin = 8;
+        const uw = pw - margin * 2;
+        const uh = ph - margin * 2;
+        let iw = uw;
+        let ih = (canvas.height * uw) / canvas.width;
+        if (ih > uh) {
+          ih = uh;
+          iw = (canvas.width * uh) / canvas.height;
+        }
+        const xOff = margin + (uw - iw) / 2;
+        const yOff = margin + (uh - ih) / 2;
+        pdf.addImage(imgData, 'PNG', xOff, yOff, iw, ih);
+        pdf.save(`POSKIRAN_KALITE_${activeDept}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        showToast('PDF indirildi.');
+      } catch (e) {
+        showToast('PDF hatası oluştu.', true);
+      } finally {
+        card.style.width = prevCardW;
+        card.style.maxWidth = prevCardMaxW;
+        if (wrap) wrap.style.overflowX = prevOverflow;
       }
     };
 
