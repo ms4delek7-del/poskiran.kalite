@@ -528,6 +528,8 @@
     let cloudPollInterval = null;
     let lastPushedAt = 0;
     let broadcastChannel = null;
+    let hasPendingPush = false;
+    let isPushingNow = false;
 
     function saveLocalState() {
       try {
@@ -701,7 +703,7 @@
       // 1. Birincil kalıcı bulut: textdb.dev (görselli büyük paketleri destekler)
       try {
         const ctrl = new AbortController();
-        const tId = setTimeout(() => ctrl.abort(), 12000);
+        const tId = setTimeout(() => ctrl.abort(), 20000);
         const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}`, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain' },
@@ -749,7 +751,7 @@
 
       try {
         const ctrl = new AbortController();
-        const tId = setTimeout(() => ctrl.abort(), 8000);
+        const tId = setTimeout(() => ctrl.abort(), 15000);
         const tdbRes = await fetch(`${CLOUD_TEXTDB_BASE}/poskiran_konf_${slotName.toLowerCase()}?_=${Date.now()}`, {
           method: 'GET',
           cache: 'no-store',
@@ -819,6 +821,12 @@
     }
 
     async function pushStateToCloud() {
+      if (isPushingNow) {
+        hasPendingPush = true;
+        return;
+      }
+      isPushingNow = true;
+      hasPendingPush = false;
       const nowTs = Date.now();
       appState.updatedAt = nowTs;
       lastPushedAt = nowTs;
@@ -841,15 +849,22 @@
       }
 
       updateSyncUI('syncing', 'Buluta gönderiliyor...');
-      const ok = await pushToRestCloud(payload);
-      if (ok) {
-        updateSyncUI('online', `Bulut Senkron Aktif • Son: ${formatTimeNow()}`);
-      } else {
-        updateSyncUI('offline', 'Yerel Mod (Bağlantı Hatası)');
+      try {
+        const ok = await pushToRestCloud(payload);
+        if (ok) {
+          hasPendingPush = false;
+          updateSyncUI('online', `Bulut Senkron Aktif • Son: ${formatTimeNow()}`);
+        } else {
+          hasPendingPush = true;
+          updateSyncUI('offline', 'Yeniden Denenecek (Yerel Mod)');
+        }
+      } finally {
+        isPushingNow = false;
       }
     }
 
     function scheduleSave() {
+      hasPendingPush = true;
       saveLocalState();
       clearTimeout(saveDebounceTimer);
       updateSyncUI('syncing', 'Kaydediliyor...');
@@ -864,7 +879,11 @@
       pullProdPersonnelFromCloud(roomCode);
       cloudPollInterval = setInterval(() => {
         if (!document.hidden) {
-          pullFromRestCloud(appState.roomCode, false);
+          if (hasPendingPush && !isPushingNow) {
+            pushStateToCloud();
+          } else {
+            pullFromRestCloud(appState.roomCode, false);
+          }
           pullProdPersonnelFromCloud(appState.roomCode);
         }
       }, 8000);
@@ -910,7 +929,7 @@
     }
 
     // --- GÖRSEL EKLEME, SIKIŞTIRMA VE ÖNİZLEME ---
-    function compressImageFile(file, maxDim = 640, quality = 0.6) {
+    function compressImageFile(file, maxDim = 480, quality = 0.45) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
