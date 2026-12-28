@@ -1056,17 +1056,19 @@
 
     window.openSlotImagePreview = (rowId, slotIdx) => {
       const list = appState.departments[activeDept] || [];
-      const row = list.find(r => r.id === rowId);
+      const row = list.find(r => String(r.id) === String(rowId));
       const imgObj = row?.slotImages?.[slotIdx];
-      if (!imgObj || !imgObj.dataUrl) {
+      const imgSrc = imgObj?.dataUrl || (typeof imgObj === 'string' ? imgObj : '');
+      if (!imgSrc) {
         window.triggerSlotImageUpload(rowId, slotIdx);
         return;
       }
 
       previewingImageTarget = { rowId, slotIdx };
-      document.getElementById('previewModalImg').src = imgObj.dataUrl;
+      const imgEl = document.getElementById('previewModalImg');
+      imgEl.src = imgSrc;
       const timeStr = TIME_SLOTS[slotIdx] || '';
-      const addedStr = imgObj.addedAt ? new Date(imgObj.addedAt).toLocaleString('tr-TR') : '';
+      const addedStr = imgObj?.addedAt ? new Date(imgObj.addedAt).toLocaleString('tr-TR') : '';
       document.getElementById('previewMetaText').textContent = `${row.name || 'PERSONEL'} • ${timeStr}${addedStr ? ` • ${addedStr}` : ''}`;
 
       const modal = document.getElementById('imagePreviewModal');
